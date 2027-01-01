@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OB+gSKhSwvulfhimGCouBMm+m5WjoqogIOg/0ZSyKX8='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zLR22fMXB91QiXRZ6voJrwjk7wmVMF5xzQGhieds07s='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Calendar reset</title>
 <meta name="description" content="See how many hours of this year your calendar has already promised away, choose what to cut, and win the time back. Runs in your browser. Nothing is uploaded.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -929,7 +929,7 @@ function pictureSVG({ year, from, outcome, sample, fontCSS = '' }) {
   const size = big.length > 3 ? 300 : 380;
   const workdays = Math.round((won || booked) / 8);
   const line1 = won ? `hours won back in ${year}` : `hours already booked in ${year}`;
-  const line2 = won ? `That is ${workdays} full workdays. My calendar started the year with ${booked.toLocaleString('en-US')} hours on it.`
+  const line2 = won ? `That is ${workdays} full workdays. ${sample ? 'This sample calendar' : 'My calendar'} started the year with ${booked.toLocaleString('en-US')} hours on it.`
     : `That is ${workdays} full workdays, before anyone sends a new invite.`;
   const words = line2.split(' ');
   const lines = [''];

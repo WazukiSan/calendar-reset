@@ -69,7 +69,7 @@ export function pictureSVG({ year, from, outcome, sample, fontCSS = '' }) {
   const size = big.length > 3 ? 300 : 380;
   const workdays = Math.round((won || booked) / 8);
   const line1 = won ? `hours won back in ${year}` : `hours already booked in ${year}`;
-  const line2 = won ? `That is ${workdays} full workdays. My calendar started the year with ${booked.toLocaleString('en-US')} hours on it.`
+  const line2 = won ? `That is ${workdays} full workdays. ${sample ? 'This sample calendar' : 'My calendar'} started the year with ${booked.toLocaleString('en-US')} hours on it.`
     : `That is ${workdays} full workdays, before anyone sends a new invite.`;
   const words = line2.split(' ');
   const lines = [''];

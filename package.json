@@ -1,0 +1,14 @@
+{
+  "name": "calendar-reset",
+  "version": "1.0.0",
+  "description": "See how many hours of the year your calendar has already promised away, and win some back. Runs entirely in your browser.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs --check && node --test"
+  },
+  "devDependencies": { "jsdom": "^26.1.0" }
+}

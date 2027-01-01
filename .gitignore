@@ -1,0 +1,4 @@
+node_modules/
+*.ics
+*.zip
+.DS_Store

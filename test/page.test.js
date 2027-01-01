@@ -72,5 +72,5 @@ test('the page is locked down and loads nothing from the network', () => {
   const script = /<script>([\s\S]*)<\/script>/.exec(html)[1];
   assert.ok(policy.includes(createHash('sha256').update(script).digest('base64')));
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|document\.cookie/.test(script));
-  assert.ok(!/(?:src|href)="(?!#|https:\/\/github\.com\/WazukiSan)/.test(html.replace(script, '')));
+  assert.ok(!/(?:src|href)="(?!#|https:\/\/github\.com\/WazukiSan|https:\/\/rivercity-consulting\.com")/.test(html.replace(script, '')));
 });

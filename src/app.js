@@ -3,7 +3,7 @@
 import { epochToWall } from './tz.js';
 import { parseCalendar } from './ics.js';
 import { readZip } from './zip.js';
-import { DAY, findOwner, groupSeries, listMeetings, lookBack } from './analyze.js';
+import { DAY, findOwner, groupSeries, hasNoGuests, listMeetings, lookBack } from './analyze.js';
 import { choiceLabels, focusCalendar, focusSlots, planText, result, suggest } from './plan.js';
 import { dayName, hoursText, pictureSVG, yearGrid } from './grid.js';
 import { sampleCalendar } from './sample.js';
@@ -26,7 +26,7 @@ function rangeFor(year) {
 
 function measure() {
   const owner = findOwner(state.calendars, $('me').value);
-  const noGuests = state.calendars.every((c) => c.events.every((e) => !e.attendees.length && !e.organizer));
+  const noGuests = hasNoGuests(state.calendars);
   const countSolo = Boolean($('solo').value) || noGuests;
   const range = rangeFor(state.year);
   const ahead = listMeetings(state.calendars, { ...range, zone, owner, countSolo });

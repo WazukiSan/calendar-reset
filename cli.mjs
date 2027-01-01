@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { parseCalendar } from './src/ics.js';
 import { readZip } from './src/zip.js';
-import { findOwner, groupSeries, listMeetings } from './src/analyze.js';
+import { findOwner, groupSeries, hasNoGuests, listMeetings } from './src/analyze.js';
 import { result, suggest } from './src/plan.js';
 
 const { values, positionals } = parseArgs({
@@ -27,7 +27,7 @@ const year = Number(values.year) || new Date().getFullYear();
 const { meetings, warnings } = listMeetings(calendars, {
   from: Date.UTC(year, 0, 1), to: Date.UTC(year + 1, 0, 1),
   zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-  owner: findOwner(calendars, values.me), countSolo: values.solo,
+  owner: findOwner(calendars, values.me), countSolo: values.solo || hasNoGuests(calendars),
 });
 const { series } = groupSeries(meetings);
 const plan = result(meetings, suggest(series));

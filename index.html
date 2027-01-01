@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CwwndwNn48X6gSFkoZ0AGPdTKDjKO8PP2jzgFh4T9sg='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OB+gSKhSwvulfhimGCouBMm+m5WjoqogIOg/0ZSyKX8='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Calendar reset</title>
 <meta name="description" content="See how many hours of this year your calendar has already promised away, choose what to cut, and win the time back. Runs in your browser. Nothing is uploaded.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -554,6 +554,9 @@ function findOwner(calendars, override = '') {
   return new Set(top ? [top[0]] : []);
 }
 
+/** True when no event says who was invited, as in some Outlook exports. */
+const hasNoGuests = (calendars) => calendars.every((c) => c.events.every((e) => !e.attendees.length && !e.organizer));
+
 /** Why an event is left out, or '' when it counts as a meeting. */
 function skipReason(ev, owner, countSolo) {
   if (ev.start.dateOnly) return 'all day';
@@ -728,7 +731,7 @@ function lookBack(meetings) {
   };
 }
 
-return { DAY, HOUR, findOwner, skipReason, peopleIn, listMeetings, hoursByDay, totalHours, groupSeries, lookBack };
+return { DAY, HOUR, findOwner, hasNoGuests, skipReason, peopleIn, listMeetings, hoursByDay, totalHours, groupSeries, lookBack };
 })();
 const m_plan = (() => {
 // The reset: what each choice does to the year, and where the freed time goes.
@@ -1016,7 +1019,7 @@ const m_app = (() => {
 const { epochToWall } = m_tz;
 const { parseCalendar } = m_ics;
 const { readZip } = m_zip;
-const { DAY, findOwner, groupSeries, listMeetings, lookBack } = m_analyze;
+const { DAY, findOwner, groupSeries, hasNoGuests, listMeetings, lookBack } = m_analyze;
 const { choiceLabels, focusCalendar, focusSlots, planText, result, suggest } = m_plan;
 const { dayName, hoursText, pictureSVG, yearGrid } = m_grid;
 const { sampleCalendar } = m_sample;
@@ -1039,7 +1042,7 @@ function rangeFor(year) {
 
 function measure() {
   const owner = findOwner(state.calendars, $('me').value);
-  const noGuests = state.calendars.every((c) => c.events.every((e) => !e.attendees.length && !e.organizer));
+  const noGuests = hasNoGuests(state.calendars);
   const countSolo = Boolean($('solo').value) || noGuests;
   const range = rangeFor(state.year);
   const ahead = listMeetings(state.calendars, { ...range, zone, owner, countSolo });

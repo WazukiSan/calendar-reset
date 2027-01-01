@@ -65,6 +65,31 @@ test('reads a file, escapes its titles and explains a bad one', async () => {
   assert.deepEqual(errors, []);
 });
 
+test('reads a messy Google zip and an Outlook export through the page', async () => {
+  const load = async (name) => {
+    const { dom, $, errors, number } = open();
+    dom.window.DecompressionStream = DecompressionStream;
+    dom.window.Blob = Blob;
+    const bytes = dom.window.Uint8Array.from(readFileSync(new URL(`./${name}`, import.meta.url)));
+    Object.defineProperty($('file'), 'files', { value: [{ arrayBuffer: async () => bytes.buffer }], configurable: true });
+    $('year').value = '2027';
+    $('year').dispatchEvent(new dom.window.Event('change'));
+    $('file').dispatchEvent(new dom.window.Event('change'));
+    await new Promise((r) => setTimeout(r, 200));
+    assert.deepEqual(errors, []);
+    assert.equal($('error').textContent, '');
+    return { $, number };
+  };
+  // Worked out by hand: 15 half hours, 44 of 45 minutes, and 12 monthly hours.
+  const google = await load('google-export.zip');
+  assert.equal(google.number(), Math.round(15 * 0.5 + 44 * 0.75 + 12));
+  assert.equal(google.$('list').querySelector('h3').textContent, 'Weekly <b>sync</b>, ops & more');
+  assert.match(google.$('notes').textContent, /1 all day.*1 declined.*1 marked free|1 declined.*1 marked free/);
+  const outlook = await load('outlook-export.ics');
+  assert.equal(outlook.number(), Math.round(26 * 1 + 6 * 0.75));
+  assert.match(outlook.$('notes').textContent, /does not say who was invited/);
+});
+
 test('the page is locked down and loads nothing from the network', () => {
   const policy = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
   assert.match(policy, /default-src 'none'/);

@@ -26,6 +26,9 @@ export function findOwner(calendars, override = '') {
   return new Set(top ? [top[0]] : []);
 }
 
+/** True when no event says who was invited, as in some Outlook exports. */
+export const hasNoGuests = (calendars) => calendars.every((c) => c.events.every((e) => !e.attendees.length && !e.organizer));
+
 /** Why an event is left out, or '' when it counts as a meeting. */
 export function skipReason(ev, owner, countSolo) {
   if (ev.start.dateOnly) return 'all day';
